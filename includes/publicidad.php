@@ -16,24 +16,44 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function nb_core_publicidad_espacios() {
 	return array(
+		'portada_superior' => array(
+			'etiqueta'    => 'Portada: banner superior',
+			'descripcion' => 'Después de la cabecera y antes de las destacadas. 970x90 o 728x90.',
+		),
+		'portada_lateral_1' => array(
+			'etiqueta'    => 'Portada: lateral de Lo último',
+			'descripcion' => '300x250 o cuadrado. Por defecto usa el lateral 1 de noticias.',
+		),
+		'portada_lateral_2' => array(
+			'etiqueta'    => 'Portada: lateral de Barlovento',
+			'descripcion' => '300x250. Por defecto usa el lateral 2 de noticias.',
+		),
+		'portada_intermedio' => array(
+			'etiqueta'    => 'Portada: banner intermedio',
+			'descripcion' => 'Entre las secciones principales y las de servicio. 970x90 o 728x90.',
+		),
+		'portada_inferior' => array(
+			'etiqueta'    => 'Portada: banner inferior',
+			'descripcion' => 'Después de las secciones de servicio. 970x90 o 728x90.',
+		),
 		'superior' => array(
-			'etiqueta'    => 'Banner superior',
+			'etiqueta'    => 'Noticia: banner superior',
 			'descripcion' => 'Formato recomendado: 970x90 o 728x90. Se adapta al ancho disponible.',
 		),
 		'lateral_1' => array(
-			'etiqueta'    => 'Lateral 300x250',
+			'etiqueta'    => 'Noticia: lateral 300x250',
 			'descripcion' => 'Rectangulo mediano en la columna derecha de la noticia.',
 		),
 		'lateral_2' => array(
-			'etiqueta'    => 'Lateral 300x600',
+			'etiqueta'    => 'Noticia: lateral 300x600 o 300x250',
 			'descripcion' => 'Formato vertical para campañas con mayor visibilidad.',
 		),
 		'contenido' => array(
-			'etiqueta'    => 'Dentro de la noticia',
+			'etiqueta'    => 'Noticia: dentro del contenido',
 			'descripcion' => 'Banner horizontal insertado despues del tercer parrafo.',
 		),
 		'inferior' => array(
-			'etiqueta'    => 'Banner inferior',
+			'etiqueta'    => 'Noticia: banner inferior',
 			'descripcion' => 'Banner horizontal antes de las noticias relacionadas.',
 		),
 	);
@@ -109,7 +129,7 @@ function nb_core_publicidad_pagina_ajustes() {
 	?>
 	<div class="wrap">
 		<h1>Publicidad</h1>
-		<p>Configura los banners que se muestran en las noticias. Puedes pegar HTML de una creatividad, un enlace con imagen o el codigo de tu proveedor publicitario.</p>
+		<p>Configura los banners de portada y noticias. Los espacios sin campaña no ocupan lugar; los laterales de portada reutilizan las campañas de noticias si se dejan vacíos. Puedes pegar HTML de una creatividad, un enlace con imagen o el código de tu proveedor publicitario.</p>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'nb_core_publicidad' ); ?>
 			<table class="form-table" role="presentation">
@@ -134,13 +154,12 @@ function nb_core_publicidad_pagina_ajustes() {
 }
 
 /**
- * Devuelve el HTML de un espacio publicitario.
+ * Devuelve el código de una campaña sin generar su contenedor.
  *
  * @param string $espacio Clave del espacio.
- * @param string $clase   Clase adicional opcional.
  * @return string
  */
-function nb_core_publicidad_html( $espacio, $clase = '' ) {
+function nb_core_publicidad_codigo( $espacio ) {
 	$espacios = nb_core_publicidad_espacios();
 
 	if ( ! isset( $espacios[ $espacio ] ) ) {
@@ -149,6 +168,14 @@ function nb_core_publicidad_html( $espacio, $clase = '' ) {
 
 	$valores = get_option( 'nb_core_publicidad', array() );
 	$codigo  = isset( $valores[ $espacio ] ) ? trim( (string) $valores[ $espacio ] ) : '';
+
+	// Las campañas independientes de portada tienen prioridad.
+	if ( '' === $codigo && 'portada_lateral_1' === $espacio ) {
+		return nb_core_publicidad_codigo( 'lateral_1' );
+	}
+	if ( '' === $codigo && 'portada_lateral_2' === $espacio ) {
+		return nb_core_publicidad_codigo( 'lateral_2' );
+	}
 
 	if ( 'lateral_1' === $espacio ) {
 		$imagen_pescados = esc_url( NB_CORE_URL . 'assets/images/pescados-rs-lateral.jpg?v=1' );
@@ -159,6 +186,23 @@ function nb_core_publicidad_html( $espacio, $clase = '' ) {
 		);
 	}
 
+	return $codigo;
+}
+
+/**
+ * Devuelve el HTML de un espacio con campaña activa.
+ *
+ * @param string $espacio Clave del espacio.
+ * @param string $clase Clase adicional.
+ * @return string
+ */
+function nb_core_publicidad_html( $espacio, $clase = '' ) {
+	$codigo = nb_core_publicidad_codigo( $espacio );
+
+	if ( '' === $codigo ) {
+		return '';
+	}
+
 	$clases = trim( 'nb-publicidad nb-publicidad--' . sanitize_html_class( $espacio ) . ' ' . $clase );
 
 	ob_start();
@@ -166,14 +210,7 @@ function nb_core_publicidad_html( $espacio, $clase = '' ) {
 	<aside class="<?php echo esc_attr( $clases ); ?>" aria-label="Publicidad">
 		<span class="nb-publicidad__etiqueta">Publicidad</span>
 		<div class="nb-publicidad__contenido">
-			<?php if ( '' !== $codigo ) : ?>
-				<?php echo $codigo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Contenido administrado o controlado por el plugin. ?>
-			<?php else : ?>
-				<div class="nb-publicidad__vacio">
-					<strong>Espacio publicitario disponible</strong>
-					<span><?php echo esc_html( $espacios[ $espacio ]['descripcion'] ); ?></span>
-				</div>
-			<?php endif; ?>
+			<?php echo $codigo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Contenido administrado o controlado por el plugin. ?>
 		</div>
 	</aside>
 	<?php

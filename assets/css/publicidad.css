@@ -1,11 +1,12 @@
 /*
- * Espacios publicitarios de Noticias Barlovento.
- * Se carga unicamente en noticias individuales.
+ * Espacios publicitarios de Noticias Barlovento: portada y noticias.
  */
 
 .nb-publicidad {
 	width: 100%;
+	min-width: 0;
 	margin: 0;
+	box-sizing: border-box;
 }
 
 .nb-publicidad__etiqueta {
@@ -16,6 +17,7 @@
 	font-weight: 700;
 	letter-spacing: 0.04em;
 	line-height: 1.2;
+	text-align: center;
 	text-transform: uppercase;
 }
 
@@ -23,14 +25,17 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	overflow: hidden;
 	width: 100%;
-	background: #ffffff;
+	min-width: 0;
+	box-sizing: border-box;
+	overflow: hidden;
+	background: #fff;
 	border: 1px solid var( --nb-color-linea );
 }
 
 .nb-publicidad__contenido > * {
 	max-width: 100%;
+	min-width: 0;
 }
 
 .nb-publicidad__contenido img,
@@ -39,37 +44,54 @@
 	max-width: 100%;
 }
 
-.nb-publicidad__vacio {
-	display: flex;
-	flex-direction: column;
-	gap: 0.3rem;
-	align-items: center;
-	justify-content: center;
-	width: 100%;
-	min-height: 90px;
-	padding: 1rem;
-	background: linear-gradient( 135deg, #f7f9fb, #edf2f6 );
-	color: var( --nb-color-tinta-suave );
-	text-align: center;
+.nb-publicidad__contenido img {
+	height: auto;
+	object-fit: contain;
 }
 
-.nb-publicidad__vacio strong {
-	color: var( --nb-color-tinta );
-	font-size: 0.88rem;
-}
-
-.nb-publicidad__vacio span {
-	max-width: 32rem;
-	font-size: 0.74rem;
-	line-height: 1.4;
+.nb-publicidad--ancho,
+.nb-publicidad--portada-horizontal {
+	max-width: 970px;
+	margin-inline: auto;
 }
 
 .nb-publicidad--superior {
-	margin: 0 auto clamp( 1.35rem, 3vw, 2.25rem );
+	margin-bottom: clamp( 1rem, 3vw, 2rem );
 }
 
-.nb-publicidad--superior .nb-publicidad__contenido {
-	min-height: 90px;
+.nb-publicidad--portada-horizontal {
+	margin-block: clamp( 1.5rem, 3vw, 2.5rem );
+}
+
+.nb-publicidad--portada_superior {
+	margin-top: 0;
+}
+
+.nb-portada-fila--con-publicidad {
+	display: grid;
+	grid-template-columns: minmax( 0, 1fr ) minmax( 0, 300px );
+	gap: clamp( 1rem, 2.5vw, 2rem );
+	align-items: start;
+	margin-top: clamp( 2rem, 4vw, 3.5rem );
+}
+
+.nb-portada-fila--con-publicidad > .nb-portada-seccion {
+	min-width: 0;
+	margin-top: 0;
+}
+
+.nb-portada-fila--con-publicidad .nb-portada-seccion__grid--principal {
+	grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+}
+
+.nb-portada-fila--con-publicidad .nb-portada-tarjeta--categoria-destacada {
+	grid-column: 1 / -1;
+}
+
+.nb-portada-fila--con-publicidad > .nb-publicidad,
+.nb-noticia__publicidad-lateral > .nb-publicidad {
+	width: min( 100%, 300px );
+	margin-inline: auto;
 }
 
 .nb-noticia__layout {
@@ -80,6 +102,10 @@
 	justify-content: center;
 }
 
+.nb-noticia__layout--sin-publicidad {
+	grid-template-columns: minmax( 0, 820px );
+}
+
 .nb-noticia__principal-columna {
 	min-width: 0;
 }
@@ -87,10 +113,7 @@
 .nb-noticia__principal-columna .nb-noticia__cabecera,
 .nb-noticia__principal-columna .nb-noticia__cuerpo,
 .nb-noticia__principal-columna .nb-noticia__pie-editorial,
-.nb-noticia__principal-columna .nb-noticia__acciones {
-	width: 100%;
-}
-
+.nb-noticia__principal-columna .nb-noticia__acciones,
 .nb-noticia__principal-columna .nb-noticia__principal {
 	width: 100%;
 }
@@ -99,34 +122,12 @@
 	display: flex;
 	flex-direction: column;
 	gap: 1.5rem;
-	position: sticky;
-	top: 1.25rem;
-}
-
-.nb-publicidad--lateral_1 .nb-publicidad__contenido {
-	min-height: 250px;
-}
-
-.nb-publicidad--lateral_2 .nb-publicidad__contenido {
-	min-height: 600px;
-	align-items: flex-start;
-}
-
-.nb-publicidad--lateral_1 .nb-publicidad__vacio {
-	min-height: 250px;
-}
-
-.nb-publicidad--lateral_2 .nb-publicidad__vacio {
-	min-height: 600px;
+	position: static;
+	min-width: 0;
 }
 
 .nb-publicidad--en-contenido {
-	margin: 1.75rem 0;
-}
-
-.nb-publicidad--en-contenido .nb-publicidad__contenido,
-.nb-publicidad--inferior .nb-publicidad__contenido {
-	min-height: 90px;
+	margin: 1.75rem auto;
 }
 
 .nb-publicidad--inferior {
@@ -134,50 +135,32 @@
 }
 
 @media ( max-width: 980px ) {
+	.nb-portada-fila--con-publicidad,
 	.nb-noticia__layout {
 		grid-template-columns: minmax( 0, 1fr );
 	}
 
 	.nb-noticia__publicidad-lateral {
 		display: grid;
-		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
-		position: static;
-		width: min( 100%, 780px );
+		grid-template-columns: repeat( auto-fit, minmax( min( 100%, 250px ), 1fr ) );
+		width: min( 100%, 640px );
 		margin-inline: auto;
 	}
+}
 
-	.nb-publicidad--lateral_2 .nb-publicidad__contenido,
-	.nb-publicidad--lateral_2 .nb-publicidad__vacio {
-		min-height: 250px;
+@media ( max-width: 767px ) {
+	.nb-portada-fila--con-publicidad .nb-portada-seccion__grid--principal {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
 	}
 }
 
 @media ( max-width: 600px ) {
-	.nb-publicidad__etiqueta {
-		padding-inline: 0.15rem;
-	}
-
-	.nb-publicidad--superior {
-		margin-bottom: 1rem;
-	}
-
 	.nb-noticia__publicidad-lateral {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax( 0, 1fr );
 		gap: 1rem;
 	}
 
-	.nb-publicidad--lateral_1 .nb-publicidad__contenido,
-	.nb-publicidad--lateral_2 .nb-publicidad__contenido,
-	.nb-publicidad--lateral_1 .nb-publicidad__vacio,
-	.nb-publicidad--lateral_2 .nb-publicidad__vacio {
-		min-height: 250px;
-	}
-
 	.nb-publicidad--en-contenido {
-		margin-inline: -0.9rem;
-	}
-
-	.nb-publicidad--en-contenido .nb-publicidad__etiqueta {
-		padding-inline: 0.9rem;
+		margin-inline: auto;
 	}
 }
