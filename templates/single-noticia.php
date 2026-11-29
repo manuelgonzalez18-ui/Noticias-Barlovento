@@ -41,7 +41,8 @@ get_header();
 		<article <?php post_class( 'nb-noticia__articulo' ); ?>>
 			<?php nb_core_publicidad_render( 'superior', 'nb-publicidad--ancho' ); ?>
 
-			<div class="nb-noticia__layout">
+			<?php $publicidad_lateral = nb_core_publicidad_html( 'lateral_1' ) . nb_core_publicidad_html( 'lateral_2' ); ?>
+			<div class="nb-noticia__layout<?php echo '' === $publicidad_lateral ? ' nb-noticia__layout--sin-publicidad' : ''; ?>">
 				<div class="nb-noticia__principal-columna">
 					<header class="nb-noticia__cabecera">
 						<nav class="nb-noticia__migas" aria-label="Ruta de navegacion">
@@ -158,14 +159,16 @@ get_header();
 						<a class="nb-noticia__correccion" href="<?php echo esc_url( $url_contacto ); ?>">Solicitar una correccion</a>
 					</section>
 
-					<?php nb_core_publicidad_render( 'inferior' ); ?>
 				</div>
 
-				<aside class="nb-noticia__publicidad-lateral" aria-label="Publicidad lateral">
-					<?php nb_core_publicidad_render( 'lateral_1' ); ?>
-					<?php nb_core_publicidad_render( 'lateral_2' ); ?>
-				</aside>
+				<?php if ( '' !== $publicidad_lateral ) : ?>
+					<div class="nb-noticia__publicidad-lateral" role="group" aria-label="Publicidad lateral">
+						<?php echo $publicidad_lateral; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML publicitario generado por el plugin. ?>
+					</div>
+				<?php endif; ?>
 			</div>
+
+			<?php nb_core_publicidad_render( 'inferior', 'nb-publicidad--ancho' ); ?>
 
 			<?php if ( ! empty( $relacionadas ) ) : ?>
 				<section class="nb-noticia__relacionadas" aria-labelledby="nb-relacionadas-titulo">
