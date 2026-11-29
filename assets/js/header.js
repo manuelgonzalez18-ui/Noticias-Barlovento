@@ -1,15 +1,9 @@
 /*
- * Convierte la franja superior heredada de NewsExo en un espacio publicitario.
+ * Inserta una franja publicitaria independiente de la estructura de NewsExo.
  * La campaña activa promociona Higo.
  */
 ( function () {
 	'use strict';
-
-	var dominiosSociales = [
-		'facebook.com', 'fb.com', 'twitter.com', 'x.com', 'instagram.com',
-		'linkedin.com', 'youtube.com', 'youtu.be', 'tiktok.com', 't.me',
-		'telegram.me', 'threads.net', 'bsky.app', 'wa.me', 'whatsapp.com'
-	];
 
 	function datosHigo() {
 		if ( window.nbHeaderData && window.nbHeaderData.higo ) {
@@ -20,64 +14,6 @@
 			url: 'https://play.google.com/store/apps/details?id=com.higoapp.ve',
 			logo: ''
 		};
-	}
-
-	function esEnlaceSocial( enlace ) {
-		var href = ( enlace.getAttribute( 'href' ) || '' ).toLowerCase();
-		var firma = ( enlace.className + ' ' + enlace.innerHTML ).toLowerCase();
-
-		if ( dominiosSociales.some( function ( dominio ) { return href.indexOf( dominio ) !== -1; } ) ) {
-			return true;
-		}
-
-		return /(facebook|twitter|instagram|linkedin|youtube|tiktok|telegram|whatsapp|google-plus|google\+|x-twitter)/.test( firma );
-	}
-
-	function enlacesSocialesAntesDelMenu() {
-		var menu = document.querySelector( '.navbar, .main-navigation, nav.navigation-primary' );
-		var limite = menu ? menu.getBoundingClientRect().top + 2 : window.innerHeight;
-
-		return Array.prototype.slice.call( document.querySelectorAll( 'a' ) ).filter( function ( enlace ) {
-			return esEnlaceSocial( enlace ) && enlace.getBoundingClientRect().top < limite;
-		} );
-	}
-
-	function ancestroComun( elementos ) {
-		if ( ! elementos.length ) {
-			return null;
-		}
-
-		var candidato = elementos[ 0 ].parentElement;
-
-		while ( candidato && candidato !== document.body ) {
-			if ( elementos.every( function ( elemento ) { return candidato.contains( elemento ); } ) ) {
-				return candidato;
-			}
-			candidato = candidato.parentElement;
-		}
-
-		return null;
-	}
-
-	function encontrarFranja( sociales ) {
-		var menu = document.querySelector( '.navbar, .main-navigation, nav.navigation-primary' );
-		var limiteMenu = menu ? menu.getBoundingClientRect().top : Number.POSITIVE_INFINITY;
-		var actual = ancestroComun( sociales );
-		var mejor = actual;
-
-		while ( actual && actual.parentElement && actual.parentElement !== document.body ) {
-			var padre = actual.parentElement;
-			var rect = padre.getBoundingClientRect();
-
-			if ( rect.height > 240 || rect.bottom > limiteMenu ) {
-				break;
-			}
-
-			mejor = padre;
-			actual = padre;
-		}
-
-		return mejor;
 	}
 
 	function crearPublicidadHigo() {
@@ -133,28 +69,27 @@
 		return contenedor;
 	}
 
+	// Inserta una franja propia; nunca vacía ni reemplaza nodos del tema.
 	function convertirCabecera() {
-		var sociales = enlacesSocialesAntesDelMenu();
-
-		if ( ! sociales.length ) {
-			return false;
-		}
-
-		var franja = encontrarFranja( sociales );
-
-		if ( ! franja ) {
-			return false;
-		}
-
-		if ( franja.dataset.nbPublicidad === 'higo' ) {
+		if ( document.querySelector( '.nb-topbar-publicidad--higo' ) ) {
 			return true;
 		}
 
+		if ( ! document.body ) {
+			return false;
+		}
+
+		var franja = document.createElement( 'div' );
+		franja.className = 'nb-topbar-publicidad nb-topbar-publicidad--higo';
 		franja.dataset.nbPublicidad = 'higo';
-		franja.classList.remove( 'nb-topbar-social-only' );
-		franja.classList.add( 'nb-topbar-publicidad', 'nb-topbar-publicidad--higo' );
-		franja.innerHTML = '';
 		franja.appendChild( crearPublicidadHigo() );
+
+		var cabecera = document.querySelector( '#masthead, .site-header, header.header' );
+		if ( cabecera && cabecera.parentNode && ! cabecera.closest( 'main, article, footer' ) ) {
+			cabecera.parentNode.insertBefore( franja, cabecera );
+		} else {
+			document.body.insertBefore( franja, document.body.firstChild );
+		}
 
 		return true;
 	}
