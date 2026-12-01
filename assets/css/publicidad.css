@@ -164,3 +164,83 @@
 		margin-inline: auto;
 	}
 }
+
+/* Inventario horizontal disponible: visible, pero sin grandes huecos. */
+.nb-publicidad--disponible .nb-publicidad__contenido {
+	background: #f5f7fa;
+	border: 1px dashed var( --nb-color-linea, #c9d2de );
+}
+
+.nb-publicidad__disponible {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.3rem 1rem;
+	width: 100%;
+	min-height: 76px;
+	padding: 0.85rem 1rem;
+	box-sizing: border-box;
+	color: var( --nb-color-tinta, #173558 );
+	text-align: center;
+	text-decoration: none;
+	font-size: 0.85rem;
+	line-height: 1.4;
+}
+
+.nb-publicidad__disponible span {
+	color: var( --nb-color-marca, #173558 );
+	text-decoration: underline;
+}
+
+.nb-publicidad--en-contenido .nb-anuncio-local {
+	display: block;
+	width: min( 100%, 360px );
+	margin-inline: auto;
+}
+
+.nb-publicidad--en-contenido .nb-anuncio-local img {
+	width: 100%;
+	height: auto;
+}
+
+/* Pieza provisional de Pescados RS, independiente de la imagen dañada. */
+.nb-publicidad__pescados {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.55rem;
+	width: 100%;
+	min-height: 180px;
+	padding: 1.2rem 0.7rem;
+	box-sizing: border-box;
+	background: #123b60;
+	color: #fff !important;
+	text-align: center;
+	text-decoration: none !important;
+}
+
+.nb-publicidad__pescados strong {
+	color: #fff;
+	font-size: 1.55rem;
+	line-height: 1.2;
+}
+
+.nb-publicidad__pescados-cta {
+	display: inline-block;
+	margin-top: 0.4rem;
+	padding: 0.45rem 0.75rem;
+	border-radius: 4px;
+	background: #fff;
+	color: #123b60;
+	font-size: 0.82rem;
+	font-weight: 700;
+}
+
+@media ( max-width: 600px ) {
+	.nb-publicidad__disponible {
+		flex-direction: column;
+		min-height: 68px;
+	}
+}

@@ -129,7 +129,7 @@ function nb_core_publicidad_pagina_ajustes() {
 	?>
 	<div class="wrap">
 		<h1>Publicidad</h1>
-		<p>Configura los banners de portada y noticias. Los espacios sin campaña no ocupan lugar; los laterales de portada reutilizan las campañas de noticias si se dejan vacíos. Puedes pegar HTML de una creatividad, un enlace con imagen o el código de tu proveedor publicitario.</p>
+		<p>Configura los banners de portada y noticias. Los espacios vacíos de portada no ocupan lugar. En las noticias, los banners horizontales sin campaña muestran una invitación compacta a anunciarse. Los laterales de portada reutilizan las campañas de noticias si se dejan vacíos. Puedes pegar HTML de una creatividad, un enlace con imagen o el código de tu proveedor publicitario.</p>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'nb_core_publicidad' ); ?>
 			<table class="form-table" role="presentation">
@@ -177,20 +177,12 @@ function nb_core_publicidad_codigo( $espacio ) {
 		return nb_core_publicidad_codigo( 'lateral_2' );
 	}
 
-	if ( 'lateral_1' === $espacio ) {
-		$imagen_pescados = esc_url( NB_CORE_URL . 'assets/images/pescados-rs-lateral.jpg?v=1' );
-		$codigo          = sprintf(
-			'<a href="%1$s" target="_blank" rel="noopener noreferrer sponsored" aria-label="Contactar a Pescados RS por WhatsApp"><img src="%2$s" alt="Pescados RS - El pescado más fresco" width="260" height="260" loading="eager" decoding="async" style="display:block;width:100%%;height:auto;object-fit:contain;background:#fff;"></a>',
-			esc_url( 'https://wa.me/qr/CJJQQ7PKHVBLO1' ),
-			$imagen_pescados
-		);
-	}
 
 	return $codigo;
 }
 
 /**
- * Devuelve el HTML de un espacio con campaña activa.
+ * Devuelve el HTML de una campaña activa o un espacio horizontal de noticia disponible.
  *
  * @param string $espacio Clave del espacio.
  * @param string $clase Clase adicional.
@@ -198,19 +190,28 @@ function nb_core_publicidad_codigo( $espacio ) {
  */
 function nb_core_publicidad_html( $espacio, $clase = '' ) {
 	$codigo = nb_core_publicidad_codigo( $espacio );
+	$vacio  = '' === $codigo;
 
-	if ( '' === $codigo ) {
+	// Solo las noticias muestran inventario horizontal disponible.
+	if ( $vacio && ! in_array( $espacio, array( 'superior', 'contenido', 'inferior' ), true ) ) {
 		return '';
 	}
 
-	$clases = trim( 'nb-publicidad nb-publicidad--' . sanitize_html_class( $espacio ) . ' ' . $clase );
+	$clases = trim( 'nb-publicidad nb-publicidad--' . sanitize_html_class( $espacio ) . ' ' . $clase . ( $vacio ? ' nb-publicidad--disponible' : '' ) );
 
 	ob_start();
 	?>
 	<aside class="<?php echo esc_attr( $clases ); ?>" aria-label="Publicidad">
 		<span class="nb-publicidad__etiqueta">Publicidad</span>
 		<div class="nb-publicidad__contenido">
-			<?php echo $codigo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Contenido administrado o controlado por el plugin. ?>
+			<?php if ( $vacio ) : ?>
+				<a class="nb-publicidad__disponible" href="<?php echo esc_url( nb_core_noticia_url_contacto() ); ?>">
+					<strong>Tu negocio puede estar aquí</strong>
+					<span>Anúnciate en Noticias Barlovento</span>
+				</a>
+			<?php else : ?>
+				<?php echo $codigo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Contenido administrado o controlado por el plugin. ?>
+			<?php endif; ?>
 		</div>
 	</aside>
 	<?php
@@ -235,7 +236,7 @@ function nb_core_publicidad_render( $espacio, $clase = '' ) {
  * @return string
  */
 function nb_core_publicidad_insertar_en_contenido( $contenido ) {
-	if ( is_admin() || ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) {
+	if ( is_admin() || is_feed() || ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) {
 		return $contenido;
 	}
 
